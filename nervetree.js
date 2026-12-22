@@ -97,9 +97,9 @@ const MX=600,pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAt
 /* ---- 회전 ---- */
 const q=new T.Quaternion(),I=new T.Quaternion(),dq=new T.Quaternion(),sw=new T.Quaternion(),X=new V3(1,0,0),Y=new V3(0,1,0);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let vx=0,vy=0,idle=99,tot=0,down=null,mv=0,piv=new V3(737,-300,0),want=piv.clone(),fl=0,t=0,sway=1;
-const rot=(a,b)=>{q.premultiply(dq.setFromAxisAngle(Y,a)).premultiply(dq.setFromAxisAngle(X,b)).normalize();tot+=Math.hypot(a,b);idle=0};
-hit.addEventListener('pointerdown',e=>{if(down)return;hit.setPointerCapture(e.pointerId);down=[e.pointerId,e.clientX,e.clientY];mv=0;vx=vy=0;hit.classList.add('gr')});
+let vx=0,vy=0,idle=99,tot=0,down=null,mv=0,piv=new V3(737,-300,0),want=piv.clone(),fl=0,t=0,sway=1,home=0,off=null;
+const rot=(a,b)=>{q.premultiply(dq.setFromAxisAngle(Y,a)).premultiply(dq.setFromAxisAngle(X,b)).normalize();tot+=Math.hypot(a,b);idle=0;home=0};
+hit.addEventListener('pointerdown',e=>{if(down)return;hit.setPointerCapture(e.pointerId);down=[e.pointerId,e.clientX,e.clientY];mv=0;vx=vy=0;home=0;hit.classList.add('gr')});
 hit.addEventListener('pointermove',e=>{if(!down||down[0]!==e.pointerId)return;const dx=e.clientX-down[1],dy=e.clientY-down[2];down[1]=e.clientX;down[2]=e.clientY;mv+=Math.abs(dx)+Math.abs(dy);vx=dx*.0095;vy=dy*.0095;rot(vx,vy)});
 const up=e=>{if(!down||down[0]!==e.pointerId)return;down=null;hit.classList.remove('gr');if(e.type==='pointerup'&&mv<7)cb.tap()};hit.addEventListener('pointerup',up);hit.addEventListener('pointercancel',up);
 hit.addEventListener('wheel',e=>{e.preventDefault();const c=v=>Math.max(-60,Math.min(60,v*(e.deltaMode===1?16:1)));vx=vy=0;rot((c(e.deltaY)+c(e.deltaX))*.005,0)},{passive:false});
@@ -107,14 +107,17 @@ hit.addEventListener('keydown',e=>{const m={ArrowLeft:[-.2,0],ArrowRight:[.2,0],
 
 let W=0,H=0;const w=new V3(),wm=new T.Matrix4();
 return{total:()=>tot,flash(){fl=1},
+/* 원위치 버튼 */
+home(){vx=vy=0;home=1},
 pivot(x,y){want.set(x,-y,0)},
 /* vb: SVG viewBox, s: 조건, spk: 진행 중인 신호, rel: 분비 물질 [x,y,z,반지름,색], hr: 잡을 수 있는 영역 */
 frame(dt,vb,s,spk,rel,hr){const cw=cv.parentElement.clientWidth,ch=cv.parentElement.clientHeight-70;if(cw<2||ch<2)return;
 if(cw!==W||ch!==H){W=cw;H=ch;R.setSize(W,H,false);cam.aspect=W/H}
 t+=dt;const k=Math.min(W/vb[2],H/vb[3]),vh=H/k,cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2;cam.position.set(cx,-cy,vh/2/TAN);cam.near=cam.position.z*.08;cam.far=cam.position.z*3+2000;cam.updateProjectionMatrix();
 if(!down){rot0(dt);idle+=dt}
-const moving=want.distanceToSquared(piv)>1;if(moving||(idle>6&&!down)){q.slerp(I,1-Math.exp(-dt*(moving?9:2.6)));if(moving&&q.angleTo(I)<.03){q.identity();piv.copy(want)}}
-sway+=((idle>5?1:0)-sway)*Math.min(1,dt*1.2);sw.setFromAxisAngle(Y,calm?0:Math.sin(t*.7)*.13*sway).multiply(q);
+const moving=want.distanceToSquared(piv)>1;if(moving||home){q.slerp(I,1-Math.exp(-dt*(moving?9:5)));if(home&&q.angleTo(I)<.004){q.identity();home=0}if(moving&&q.angleTo(I)<.03){q.identity();piv.copy(want)}}
+const ang=q.angleTo(I),mvd=ang>.06&&!home&&!moving;if(mvd!==off){off=mvd;cb.moved(mvd)}
+sway+=((ang<.02&&idle>2?1:0)-sway)*Math.min(1,dt*1.2);sw.setFromAxisAngle(Y,calm?0:Math.sin(t*.7)*.13*sway).multiply(q);
 root.quaternion.copy(sw);root.position.copy(piv).sub(w.copy(piv).applyQuaternion(sw));root.updateMatrixWorld(true);wm.copy(root.matrixWorld);
 if(s.cut){P0.copy(l0).applyMatrix4(wm);P1.copy(l1).applyMatrix4(wm)}else{P0.set(Y,1e6);P1.set(Y,1e6)}
 myl.forEach(m=>m.visible=s.my);cuff.visible=s.cuff;skin.visible=!s.cuff;xR.visible=s.blk;xT.visible=s.tg;tM.opacity=s.tg?.16:.6;tc[1].visible=!s.tg;

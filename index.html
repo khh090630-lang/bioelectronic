@@ -48,6 +48,7 @@ main{max-width:1440px;margin:0 auto;padding:18px max(2vw,16px) 28px}
 .nav button:hover:not(:disabled){background:rgba(255,255,255,.16)}
 .nav button:disabled{opacity:.3;cursor:default}
 .nav .rp{background:#fff;color:#0a0b1a;border:0}
+.nav .rp:hover:not(:disabled){background:#dfe2ff}
 @media(max-width:560px){.vis{aspect-ratio:auto;height:480px}.nav button{padding:8px 12px}}
 </style>
 <div class="bar">
@@ -157,9 +158,12 @@ main{max-width:1440px;margin:0 auto;padding:18px max(2vw,16px) 28px}
 <div class="tb" id="tb" aria-hidden="true"></div>
 <div class="th" id="th" tabindex="0" role="button" aria-label="3D 신경. 드래그, 스크롤, 화살표 키로 돌리고 누르면 확대합니다"></div>
 <p class="tp" id="tp" hidden>신경을 드래그·스크롤해 돌려 보세요</p>
+<button type="button" class="hm" id="bHome" aria-keyshortcuts="r" hidden>↺ 원위치</button>
 <style>
 .tr{position:absolute;left:0;top:0;width:100%;height:calc(100% - 70px);pointer-events:none}
 .th{position:absolute;touch-action:none;cursor:grab;border-radius:16px;outline-offset:-3px}.th.gr{cursor:grabbing}
+.hm{position:absolute;right:14px;bottom:14px;z-index:3;border:0;border-radius:999px;background:var(--coral);color:#fff;font-size:16px;font-weight:800;min-height:44px;padding:0 20px;cursor:pointer;box-shadow:0 6px 20px rgba(255,90,69,.35)}.hm[hidden]{display:none}
+@media(max-width:900px){.hm{bottom:auto;top:10px;right:8px;padding:0 14px;font-size:14px}}
 .has3 .flat{visibility:hidden}
 .tb{position:absolute;inset:0 0 70px;overflow:hidden;pointer-events:none;display:none}.has3 .tb{display:block}
 .tb span{position:absolute;left:0;top:0;white-space:nowrap;line-height:1.2;text-shadow:0 0 4px #0a0b1a,0 0 8px #0a0b1a}
@@ -196,7 +200,7 @@ main{max-width:1440px;margin:0 auto;padding:18px max(2vw,16px) 28px}
 <canvas tabindex="0" role="img" aria-label="3D 미주신경 모형. 드래그, 스크롤, 화살표 키로 돌려 볼 수 있습니다"></canvas>
 <svg class="ll" aria-hidden="true"></svg>
 <div class="lb"></div>
-<div class="tl"><button type="button" data-l="epi" aria-pressed="true">바깥막</button><button type="button" data-l="peri" aria-pressed="true">다발막</button><button type="button" data-l="lab" aria-pressed="true">이름표</button><button type="button" class="ic zi" aria-label="확대">+</button><button type="button" class="ic zo" aria-label="축소">−</button><button type="button" class="rs">처음 위치</button></div>
+<div class="tl"><button type="button" data-l="epi" aria-pressed="true">바깥막</button><button type="button" data-l="peri" aria-pressed="true">다발막</button><button type="button" data-l="lab" aria-pressed="true">이름표</button><button type="button" class="ic zi" aria-label="확대">+</button><button type="button" class="ic zo" aria-label="축소">−</button><button type="button" class="rs">↺ 원위치</button></div>
 <div class="cd" aria-live="polite"><b class="nm"></b><span class="ds"></span></div>
 <p class="hp">드래그·스크롤로 360° 회전, 누르면 설명</p>
 <p class="ld" id="n3l">3D 신경을 불러오는 중…</p>
@@ -322,7 +326,7 @@ const S=[
 {k:'pancreas',cam:[850,480,750,450],t:'장기 조절 · 이자와 혈당',d:'미주신경의 아세틸콜린은 이자의 아밀레이스와 인슐린 분비를 늘립니다. 시서스는 녹말을 분해하는 아밀레이스를 막습니다. 포도당 음료에는 분해할 녹말이 없다는 점도 확인해 보세요.',m:[['시서스 저해율 50% 이상으로 혈당 비교하기',()=>st.cis>=.5],['포도당 음료로 바꿔 시서스 효과 비교하기',()=>st.meal==='glu'&&st.cis>0]]},
 {k:'all',cam:[0,0,1600,960],t:'전체 연결 · 자유 실험',d:'전극의 펄스 하나가 막전위 → 신경 전도 → 수용체 단백질 → 장기 기능으로 이어집니다. 조건을 바꾸고 결과를 실험 노트에 저장해 비교해 보세요.',m:[['실험 노트에 결과 3개 이상 저장하기',()=>notes.length>=3]]}];
 const st={i:0,on:true,amp:6,wid:10,f:3,mode:'cuff',wave:'bi',ttx:false,kb:false,pump:false,my:true,cut:false,blk:false,tg:false,meal:'starch',cis:0};
-const used={lps:false},done={},notes=[];let n3=null,tree=null,view='path',n3fail=false;const PV={stim:[737,252],membrane:[760,520],conduction:[960,390],spleen:[1200,232],pancreas:[1050,732]},HR={spleen:[850,30,1490,345],pancreas:[850,490,1180,850]};
+const used={lps:false},done={},notes=[];let n3=null,tree=null,view='path',n3fail=false,moved=false;const PV={stim:[737,252],membrane:[760,520],conduction:[960,390],spleen:[1200,232],pancreas:[1050,732]},HR={spleen:[850,30,1490,345],pancreas:[850,490,1180,850]};
 let t=0,nextP=0,As=0,Ap=0,tnf=90,lps=0,grad=1,ev=[],ions=[],spk=[],rel=[],cam=[0,0,1600,960],camFrom=null,camTo=null,camT=0,gProg=1;
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const W=$('w'),P={main:$('nMain'),spl:$('nSpl'),pan:$('nPan'),pan2:$('nPan2')},L={};
@@ -340,20 +344,22 @@ $('stp').textContent=i?'STEP '+i:'START';$('ih').textContent=s.t;$('id').textCon
 $('bPrev').disabled=i===0;$('bNext').disabled=i===S.length-1;
 document.querySelectorAll('.cc[data-k]').forEach(c=>c.classList.toggle('cur',c.dataset.k===s.k||s.k==='all'));
 setCam(s.cam);view=s.k==='conduction'?'3d':'path';drawMs();showN3()}
-function showN3(){const on=view==='3d'&&!n3fail;$('gView').hidden=n3fail||!n3;$('gView').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));$('n3').classList.toggle('on',on);$('th').hidden=$('tp').hidden=on||!tree;if(tree)tree.pivot(...(PV[S[st.i].k]||[990,430]))}
+function showN3(){const on=view==='3d'&&!n3fail;$('gView').hidden=n3fail||!n3;$('gView').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));$('n3').classList.toggle('on',on);$('th').hidden=on||!tree;$('tp').hidden=on||!tree||moved;$('bHome').hidden=on||!tree||!moved;if(tree)tree.pivot(...(PV[S[st.i].k]||[990,430]))}
 $('gView').querySelectorAll('button').forEach(b=>b.onclick=()=>{view=b.dataset.v;showN3()});
-{const load=(u,f)=>{const e=document.createElement('script');e.src=u;e.onload=f;e.onerror=bad;document.body.append(e)},bad=()=>{n3fail=true;showN3()};load('three.min.js',()=>load('nerve3d.js',()=>load('nervetree.js',()=>{try{tree=NerveTree($('tr'),$('th'),P,{tap:()=>{view='3d';showN3()},lab:$('tb'),back:W});W.parentElement.classList.add('has3');n3=Nerve3D($('n3'),{});$('n3l').hidden=true;showN3()}catch(e){console.warn(e);tree=null;W.parentElement.classList.remove('has3');bad()}})))}
+{const load=(u,f)=>{const e=document.createElement('script');e.src=u;e.onload=f;e.onerror=bad;document.body.append(e)},bad=()=>{n3fail=true;showN3()};load('three.min.js',()=>load('nerve3d.js',()=>load('nervetree.js',()=>{try{tree=NerveTree($('tr'),$('th'),P,{tap:()=>{view='3d';showN3()},lab:$('tb'),back:W,moved:m=>{moved=m;showN3()}});W.parentElement.classList.add('has3');n3=Nerve3D($('n3'),{});$('n3l').hidden=true;showN3()}catch(e){console.warn(e);tree=null;W.parentElement.classList.remove('has3');bad()}})))}
 function drawMs(){const s=S[st.i];$('ms').innerHTML=s.m.map((m,j)=>{const ok=done[s.k+j];return `<li class="${ok?'ok':''}"><i>${ok?'✓':''}</i><span>${m[0]}</span></li>`}).join('')}
 function checkMs(){const s=S[st.i];let ch=false;s.m.forEach((m,j)=>{if(!done[s.k+j]&&m[1]()){done[s.k+j]=1;ch=true}});if(ch)drawMs()}
 function go(d){const i=Math.max(0,Math.min(S.length-1,st.i+d));location.hash=S[i].k}
 $('bPrev').onclick=()=>go(-1);$('bNext').onclick=()=>go(1);
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go});
+const goHome=()=>{if(view==='3d')$('n3').querySelector('.rs').click();else if(tree)tree.home()};$('bHome').onclick=()=>{goHome();$('th').focus({preventScroll:true})};
+addEventListener('keydown',e=>{if(e.code==='KeyR'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)goHome()});
 $('bAll').onclick=()=>{view='path';showN3();if(tree)tree.pivot(990,430);setCam([0,0,1600,960])};
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 function seg(id,key){const g=$(id);g.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[key]=b.dataset.v;sync()})}
 seg('gMode','mode');seg('gWave','wave');seg('gMeal','meal');
-$('bRp').onclick=()=>{const k=S[st.i].k;
+$('bRp').onclick=()=>{goHome();const k=S[st.i].k;
 if(k==='stim'||k==='all'){$('rA').value=6;$('rW').value=10;$('rF').value=3;st.mode='cuff';st.wave='bi'}
 if(k==='membrane'||k==='all'){$('kNa').checked=$('kK').checked=$('kP').checked=false;grad=1}
 if(k==='conduction'||k==='all'){$('kMy').checked=true;$('kCut').checked=false}
