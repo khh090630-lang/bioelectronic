@@ -25,12 +25,22 @@ button,input{font:inherit}
 .top h1 span{color:var(--coral);letter-spacing:.14em;margin-left:4px}
 .pill{border:1px solid rgba(255,255,255,.18);border-radius:999px;background:transparent;color:#dfe2ff;font-weight:700;padding:8px 16px;min-height:40px;cursor:pointer}
 .pill:hover{background:#fff;color:#0a0b1a}
+.pill{white-space:nowrap}.pill[hidden],.tip[hidden]{display:none}
+.tools{display:flex;gap:8px;flex:none}
+.tools svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-2px;margin-right:6px}
+.pill.back{background:var(--coral);border-color:var(--coral);color:#fff}.pill.back:hover{background:#fff;border-color:#fff;color:#0a0b1a}
+.tip{position:fixed;top:64px;right:16px;z-index:50;margin:0;max-width:min(400px,calc(100vw - 32px));background:#fff;color:#15162b;border-radius:14px;padding:14px 18px;font-size:16px;font-weight:600;line-height:1.5;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 </style>
 <h1>전자약 원리 <span>/ SIMULATOR</span></h1>
 <div class="stgb"><small id="stg">STAGE</small><h2 id="ttl"></h2></div>
 <div class="prog"><i id="pf"></i></div>
 <span class="cnt" id="cnt"></span>
-<button class="pill" id="bAll">⌂ 전체 보기</button>
+<div class="tools">
+<button type="button" class="pill" id="bAll">⌂ 전체 보기</button>
+<button type="button" class="pill" id="bFs" aria-keyshortcuts="f" title="전체 화면 (F)" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><span>전체 화면</span></button>
+<button type="button" class="pill back" id="bBack" title="슬라이드로 돌아가기">↩ 슬라이드로</button>
+</div>
+<p class="tip" id="tip" role="status" hidden></p>
 </header>
 
 <main>
@@ -60,12 +70,12 @@ main{flex:1;min-height:0;display:flex}
 }
 /* 좁은 화면: 장면을 위에 붙여 두고 아래에서 조작 */
 @media (max-width:639px),(max-width:920px) and (min-height:561px){
-.top{flex-wrap:wrap;gap:6px 12px}.top .stgb{order:3}.top .prog{order:4}.top .cnt{order:5}.top .pill{margin-left:auto}
+.top{flex-wrap:wrap;gap:6px 12px}.top .stgb{order:3}.top .prog{order:4}.top .cnt{order:5}.top .tools{margin-left:auto}.top .pill{padding:6px 12px}#bFs span{display:none}#bFs svg{margin:0}
 main{padding:0 10px 20px}
 .vis{position:sticky;top:0;z-index:10;height:clamp(330px,46vh,520px)}
 .info .live{order:-1}
 }
-@media(max-width:560px){.nav button{padding:8px 12px}}
+@media(max-width:560px){.nav button{padding:8px 12px}.top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.top .tools{margin:0;width:100%}.top .back{margin-left:auto}}
 </style>
 <div class="body">
 <div class="vis">
@@ -391,9 +401,11 @@ $('gView').querySelectorAll('button').forEach(b=>b.onclick=()=>{view=b.dataset.v
 {const load=(u,f)=>{const e=document.createElement('script');e.src=u;e.onload=f;e.onerror=bad;document.body.append(e)},bad=()=>{n3fail=true;showN3()};load('three.min.js',()=>load('nerve3d.js',()=>load('nervetree.js',()=>{try{tree=NerveTree($('tr'),$('th'),P,{tap:()=>{view='3d';showN3()},lab:$('tb'),back:W,moved:m=>{moved=m;showN3()}});W.parentElement.classList.add('has3');n3=Nerve3D($('n3'),{});$('n3l').hidden=true;showN3()}catch(e){console.warn(e);tree=null;W.parentElement.classList.remove('has3');bad()}})))}
 function drawMs(){const s=S[st.i];$('ms').innerHTML=s.m.map((m,j)=>{const ok=done[s.k+j];return `<li class="${ok?'ok':''}"><i>${ok?'✓':''}</i><span>${m[0]}</span></li>`}).join('')}
 function checkMs(){const s=S[st.i];let ch=false;s.m.forEach((m,j)=>{if(!done[s.k+j]&&m[1]()){done[s.k+j]=1;ch=true}});if(ch)drawMs()}
-function go(d){const i=Math.max(0,Math.min(S.length-1,st.i+d));location.hash=S[i].k}
+function go(d){const i=Math.max(0,Math.min(S.length-1,st.i+d));nav(S[i].k)}
+/* 단계 이동을 방문 기록에 쌓지 않아야 슬라이드로 한 번에 돌아간다 */
+function nav(k){try{history.replaceState(null,'','#'+k)}catch(e){}show(k)}
 $('bPrev').onclick=()=>go(-1);$('bNext').onclick=()=>go(1);
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>nav(b.dataset.go));
 const goHome=()=>{if(view==='3d')$('n3').querySelector('.rs').click();else if(tree)tree.home()};$('bHome').onclick=()=>{goHome();$('th').focus({preventScroll:true})};
 addEventListener('keydown',e=>{if(e.code==='KeyR'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)goHome()});
 $('bAll').onclick=()=>{view='path';showN3();if(tree)tree.pivot(990,430);setCam([0,0,1600,960])};
@@ -410,7 +422,18 @@ if(k==='pancreas'||k==='all'){$('rC').value=0;st.meal='starch'}
 ev=[];ions=[];spk=[];rel=[];st.on=true;sync();setCam(S[st.i].cam);gProg=0};
 $('bOn2').onclick=()=>$('bOn').click();
 $('bOn').onclick=()=>{st.on=!st.on;sync()};
-$('b3d').onclick=()=>{view='3d';location.hash='conduction';showN3();};
+$('b3d').onclick=()=>{nav('conduction');view='3d';showN3();};
+/* 전체 화면 */
+const D=document,fsEl=()=>D.fullscreenElement||D.webkitFullscreenElement,fsOk=D.fullscreenEnabled||D.webkitFullscreenEnabled;
+function fs(){if(!fsOk)return;const r=D.documentElement;const p=fsEl()?(D.exitFullscreen||D.webkitExitFullscreen).call(D):(r.requestFullscreen||r.webkitRequestFullscreen).call(r);if(p&&p.catch)p.catch(()=>{});return p}
+$('bFs').hidden=!fsOk;$('bFs').onclick=fs;
+for(const e of ['fullscreenchange','webkitfullscreenchange'])D.addEventListener(e,()=>{$('bFs').querySelector('span').textContent=fsEl()?'전체 화면 끝내기':'전체 화면'});
+addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)fs()});
+/* 슬라이드로: 같은 탭에서 왔으면 뒤로, 새 탭으로 열렸으면 이 탭을 닫는다 */
+$('bBack').hidden=self!==top;
+$('bBack').onclick=async()=>{if(fsEl())try{await fs()}catch(e){}
+if(!opener&&history.length>1)history.back();else close();
+setTimeout(()=>{if(D.visibilityState==='visible'){const t=$('tip');t.textContent='슬라이드는 이전 탭에 열려 있어요. '+(/Mac/.test(navigator.platform)?'⌘W':'Ctrl+W')+'로 이 탭을 닫으면 슬라이드로 돌아가요.';t.hidden=false;setTimeout(()=>t.hidden=true,7000)}},900)};
 $('bLps').onclick=()=>{lps=Math.min(1.2,lps+.6);used.lps=true};
 $('bMeal').onclick=()=>{gProg=0};
 $('rA2').addEventListener('input',()=>{$('rA').value=$('rA2').value;sync()});
