@@ -20,28 +20,29 @@ button,input{font:inherit}
 <body>
 <header class="top">
 <style>
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(2vw,16px);background:rgba(10,11,26,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.top h1{margin:0;font-size:15px;font-weight:800;letter-spacing:.18em;color:#fff}
+.top{flex:none;display:flex;align-items:center;gap:20px;padding:8px 16px;background:rgba(10,11,26,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top h1{white-space:nowrap;margin:0;font-size:15px;font-weight:800;letter-spacing:.18em;color:#fff}
 .top h1 span{color:var(--coral);letter-spacing:.14em;margin-left:4px}
 .pill{border:1px solid rgba(255,255,255,.18);border-radius:999px;background:transparent;color:#dfe2ff;font-weight:700;padding:8px 16px;min-height:40px;cursor:pointer}
 .pill:hover{background:#fff;color:#0a0b1a}
 </style>
 <h1>전자약 원리 <span>/ SIMULATOR</span></h1>
+<div class="stgb"><small id="stg">STAGE</small><h2 id="ttl"></h2></div>
+<div class="prog"><i id="pf"></i></div>
+<span class="cnt" id="cnt"></span>
 <button class="pill" id="bAll">⌂ 전체 보기</button>
 </header>
 
 <main>
 <style>
-main{max-width:1440px;margin:0 auto;padding:18px max(2vw,16px) 28px}
-.bar{display:flex;align-items:center;gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 20px;margin-bottom:14px}
-.bar small{display:block;font-size:11px;font-weight:800;letter-spacing:.22em;color:var(--coral)}
-.bar h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+main{padding:12px 16px}
+.stgb small{display:block;font-size:11px;font-weight:800;letter-spacing:.22em;color:var(--coral)}
+.stgb h2{white-space:nowrap;margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
 .prog{flex:1;height:4px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--teal);transition:width .4s}
 .cnt{font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums}
-.body{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:14px}
-@media(max-width:920px){.body{grid-template-columns:minmax(0,1fr)}}
-.vis{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1c1745 0%,#0c0c22 55%,#08081a 100%);box-shadow:0 20px 50px rgba(0,0,0,.45);aspect-ratio:16/10.4}
+.body{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.vis{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1c1745 0%,#0c0c22 55%,#08081a 100%);box-shadow:0 20px 50px rgba(0,0,0,.45)}
 .vis>svg{position:absolute;inset:0;width:100%;height:calc(100% - 70px);display:block}
 .nav{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;background:rgba(14,14,34,.78);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px;backdrop-filter:blur(12px)}
 .nav button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;border-radius:999px;padding:8px 20px;min-height:44px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -49,13 +50,23 @@ main{max-width:1440px;margin:0 auto;padding:18px max(2vw,16px) 28px}
 .nav button:disabled{opacity:.3;cursor:default}
 .nav .rp{background:#fff;color:#0a0b1a;border:0}
 .nav .rp:hover:not(:disabled){background:#dfe2ff}
-@media(max-width:560px){.vis{aspect-ratio:auto;height:480px}.nav button{padding:8px 12px}}
+/* 넓은 화면: 장면과 조작창이 스크롤 없이 한 화면에 */
+@media (min-width:921px),(min-width:640px) and (max-height:560px){
+body{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+main{flex:1;min-height:0;display:flex}
+.body{flex:1;min-height:0;grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(290px,27vw,420px)}
+.vis,.info{height:100%}
+.info .pnl{flex:1;min-height:0;overflow-y:auto}
+}
+/* 좁은 화면: 장면을 위에 붙여 두고 아래에서 조작 */
+@media (max-width:639px),(max-width:920px) and (min-height:561px){
+.top{flex-wrap:wrap;gap:6px 12px}.top .stgb{order:3}.top .prog{order:4}.top .cnt{order:5}.top .pill{margin-left:auto}
+main{padding:0 10px 20px}
+.vis{position:sticky;top:0;z-index:10;height:clamp(330px,46vh,520px)}
+.info .live{order:-1}
+}
+@media(max-width:560px){.nav button{padding:8px 12px}}
 </style>
-<div class="bar">
-<div><small id="stg">STAGE</small><h2 id="ttl"></h2></div>
-<div class="prog"><i id="pf"></i></div>
-<span class="cnt" id="cnt"></span>
-</div>
 <div class="body">
 <div class="vis">
 <svg id="w" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid meet" role="img" aria-label="미주신경 전극에서 비장과 이자까지 이어지는 전자약 작동 장면">
@@ -215,62 +226,59 @@ main{max-width:1440px;margin:0 auto;padding:18px max(2vw,16px) 28px}
 
 <aside class="info">
 <style>
-.info{background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--teal);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px}
-.info small{font-size:11px;font-weight:800;letter-spacing:.24em;color:var(--coral)}
-.info h3{margin:2px 0 0;font-size:22px;font-weight:800;line-height:1.3;letter-spacing:-.02em}
-.desc{background:rgba(255,255,255,.035);border-left:3px solid var(--teal);border-radius:12px;padding:12px 14px;color:#c9cdf0;margin:0}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.stats div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px}
-.stats span{display:block;font-size:12px;color:var(--mute)}
-.stats b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
-.ms{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.ms li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#c9cdf0;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
-.ms li i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #4a4f80;margin-top:1px;font-style:normal;font-size:11px;line-height:14px;text-align:center}
-.ms li.ok{color:#fff;border-color:rgba(15,185,177,.5)}.ms li.ok i{background:var(--teal);border-color:var(--teal);color:#0a0b1a}
-.mh{font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--mute);margin:0}
-</style>
-<div><small id="stp">STEP</small><h3 id="ih"></h3></div>
-<p class="desc" id="id"></p>
-<div class="stats">
-<div><span>도착한 신경 신호</span><b id="sA">0%</b></div>
-<div><span>TNF-α</span><b id="sT">0</b></div>
-<div><span>최고 혈당</span><b id="sG">0</b></div>
-</div>
-<p class="mh">해 볼 것</p>
-<ul class="ms" id="ms"></ul>
-</aside>
-</div>
-
-<section class="deck">
-<style>
-.deck{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.cc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;transition:border-color .3s,box-shadow .3s}
-.cc.cur{border-color:rgba(15,185,177,.7);box-shadow:0 0 0 1px rgba(15,185,177,.35),0 10px 30px rgba(15,185,177,.12)}
-.cc h4{margin:0;display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:800}
-.cc h4 button{border:0;background:transparent;color:var(--coral);font-weight:800;font-size:11px;letter-spacing:.2em;cursor:pointer;padding:6px 0;min-height:32px}
-.cc label{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
-.cc label em{font-style:normal;color:var(--coral)}
-.cc input[type=range]{width:100%;accent-color:var(--coral);height:30px;margin:0}
+.info{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.info [hidden]{display:none!important}
+.info small{font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--coral)}
+.info h3{margin:2px 0 0;font-size:20px;font-weight:800;line-height:1.3;letter-spacing:-.02em}
+.desc{background:rgba(255,255,255,.035);border-radius:12px;padding:12px 14px;color:#c9cdf0;margin:0}
+.pnl{display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:#3a3d6b transparent}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:rgba(255,255,255,.05);border-radius:10px;padding:3px}
-.seg button{border:0;background:transparent;color:#c9cdf0;border-radius:8px;padding:8px 6px;min-height:40px;font-weight:700;font-size:14px;cursor:pointer}
+.seg button{border:0;background:transparent;color:#c9cdf0;border-radius:8px;padding:6px;min-height:40px;font-weight:700;font-size:15px;cursor:pointer}
 .seg button[aria-pressed=true]{background:#fff;color:#0a0b1a}
-.sw{display:flex!important;justify-content:flex-start!important;align-items:center;gap:10px;min-height:40px;font-weight:700;font-size:14px;cursor:pointer}
-.sw input{width:20px;height:20px;accent-color:var(--coral);flex:none}
-.act{border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:9px;min-height:42px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.06);color:#fff}
+.md{flex:none}
+.pt{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;border-bottom:1px solid var(--line)}
+.pt button{border:0;border-bottom:3px solid transparent;background:transparent;color:var(--mute);font-size:15px;font-weight:700;padding:4px 0 6px;min-height:44px;line-height:1.25;cursor:pointer;white-space:nowrap}
+.pt i{display:block;font-style:normal;font-size:12px;font-weight:800;color:var(--coral)}
+.pt button:hover{color:#fff}
+.pt button[aria-selected=true]{color:#fff;border-bottom-color:var(--coral)}
+.cc{display:flex;flex-direction:column;gap:10px;padding:0 2px}
+.cc label{display:flex;justify-content:space-between;font-weight:700;font-size:16px}
+.cc label em{font-style:normal;color:var(--coral)}
+.cc input[type=range]{display:block;width:100%;accent-color:var(--coral);height:30px;margin:0}
+.sw{justify-content:flex-start!important;align-items:center;gap:10px;min-height:44px;cursor:pointer;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:6px 12px;line-height:1.3}
+.sw:hover{background:rgba(255,255,255,.08)}
+.sw:has(input:checked){border-color:rgba(255,90,69,.65)}
+.sw input{width:20px;height:20px;accent-color:var(--coral);flex:none;margin:0}
+.act{border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 12px;min-height:44px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.06);color:#fff}
+.act:hover{background:rgba(255,255,255,.14)}
 .act.hot{background:var(--coral);border-color:var(--coral)}
-.warn{font-size:13px;color:#ffb3a8;margin:0;min-height:1em}
-.rd{font-size:13px;color:var(--mute);margin:0}
+.act.hot:hover{background:#ff6f5c}
+.lnk{align-self:flex-start;border:0;background:transparent;color:#ff8f80;font-weight:700;font-size:15px;padding:6px 0;min-height:40px;cursor:pointer}
+.warn{font-size:15px;line-height:1.45;color:#ffb3a8;margin:0}.warn:empty{display:none}
+.rd{font-size:15px;color:var(--mute);margin:0}
 .rd b{color:#fff}
-.note{grid-column:1/-1}
-.note .top2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-.tw{overflow-x:auto}
-.note table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-.note th,.note td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-.note th{color:var(--mute);font-weight:700}
-.empty{color:var(--mute);font-size:14px;margin:4px 0}
-.foot{grid-column:1/-1;font-size:12px;color:var(--mute);margin:0}
+.live{flex:none;border-top:1px solid var(--line);padding-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px}
+.live span{display:block;font-size:14px;color:var(--mute);white-space:nowrap}
+.live b{display:block;font-size:26px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
+.live em{display:block;font-style:normal;font-size:13px;color:#ffb3a8;min-height:1.55em;white-space:nowrap}
+.ms{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ms li{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:#c9cdf0;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.ms li i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #4a4f80;margin-top:2px;font-style:normal;font-size:11px;line-height:14px;text-align:center}
+.ms li.ok{color:#fff;border-color:rgba(15,185,177,.5)}.ms li.ok i{background:var(--teal);border-color:var(--teal);color:#0a0b1a}
+.mh{font-size:14px;font-weight:800;color:var(--mute);margin:0}
+.nb{display:grid;grid-template-columns:1fr auto;gap:8px}
+.pnl table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.pnl th,.pnl td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.pnl th:nth-child(-n+2),.pnl td:nth-child(-n+2){text-align:left}
+.pnl th{color:var(--mute);font-weight:700;white-space:nowrap}
+.empty{color:var(--mute);font-size:15px;margin:0}
+.foot{font-size:13px;color:var(--mute);margin:0}
+@media(max-height:680px) and (min-width:640px){.info{gap:6px;padding:10px 12px}.pnl{gap:8px}.cc{gap:6px}.cc input[type=range]{height:24px}.seg button{min-height:36px}.act,.sw,.pt button{min-height:40px}.live{padding-top:6px}.live b{font-size:22px}}
 </style>
-<div class="cc" data-k="stim"><h4>자극기 <button data-go="stim">STEP 1</button></h4>
+<div class="seg md" id="gTab"><button type="button" data-v="ctl" aria-pressed="true">조작</button><button type="button" data-v="exp" aria-pressed="false">설명</button><button type="button" data-v="note" aria-pressed="false">노트<span id="nN"></span></button></div>
+<div class="pnl" id="p-ctl">
+<div class="pt" id="gPart" role="tablist" aria-label="조작할 부분"><button type="button" role="tab" data-p="stim" aria-controls="c-stim"><i>1</i>자극기</button><button type="button" role="tab" data-p="membrane" aria-controls="c-membrane"><i>2</i>신경막</button><button type="button" role="tab" data-p="conduction" aria-controls="c-conduction"><i>3</i>신경</button><button type="button" role="tab" data-p="spleen" aria-controls="c-spleen"><i>4</i>비장</button><button type="button" role="tab" data-p="pancreas" aria-controls="c-pancreas"><i>5</i>이자</button></div>
+<div class="cc" data-k="stim" id="c-stim" role="tabpanel" aria-label="자극기 조작">
 <div class="seg" id="gMode"><button data-v="cuff" aria-pressed="true">이식형 커프</button><button data-v="skin" aria-pressed="false">피부 부착형</button></div>
 <div class="seg" id="gWave"><button data-v="bi" aria-pressed="true">양방향 펄스</button><button data-v="mono" aria-pressed="false">한 방향 펄스</button></div>
 <div><label for="rA">세기 <em id="vA"></em></label><input type="range" id="rA" min="0" max="20" value="6"></div>
@@ -278,39 +286,60 @@ main{max-width:1440px;margin:0 auto;padding:18px max(2vw,16px) 28px}
 <div><label for="rF">빈도 <em id="vF"></em></label><input type="range" id="rF" min="1" max="6" value="3"></div>
 <button class="act hot" id="bOn">자극 끄기</button>
 <p class="warn" id="wW"></p>
+<button type="button" class="lnk" data-go="stim">STEP 1 장면 보기 →</button>
 </div>
-<div class="cc" data-k="membrane"><h4>신경세포막 <button data-go="membrane">STEP 2</button></h4>
+<div class="cc" data-k="membrane" id="c-membrane" role="tabpanel" aria-label="신경막 조작">
+<div><label for="rA2">자극 세기 <em id="vA2"></em></label><input type="range" id="rA2" min="0" max="20" value="6"></div>
 <label class="sw"><input type="checkbox" id="kNa"> Na⁺ 통로 차단 (테트로도톡신)</label>
 <label class="sw"><input type="checkbox" id="kK"> K⁺ 통로 차단</label>
 <label class="sw"><input type="checkbox" id="kP"> Na⁺-K⁺ 펌프 정지 (ATP 부족)</label>
 <p class="rd">이온 기울기 <b id="rG">100%</b></p>
 <p class="warn" id="wM"></p>
+<button type="button" class="lnk" data-go="membrane">STEP 2 장면 보기 →</button>
 </div>
-<div class="cc" data-k="conduction"><h4>미주신경 <button data-go="conduction">STEP 3</button></h4>
+<div class="cc" data-k="conduction" id="c-conduction" role="tabpanel" aria-label="신경 조작">
 <button class="act" id="b3d">3D 신경 확대해 보기</button>
 <label class="sw"><input type="checkbox" id="kMy" checked> 말이집(수초) 있음</label>
 <label class="sw"><input type="checkbox" id="kCut"> 미주신경 절단</label>
 <p class="rd">전도 방식 <b id="rS"></b></p>
 <p class="warn" id="wC"></p>
+<button type="button" class="lnk" data-go="conduction">STEP 3 장면 보기 →</button>
 </div>
-<div class="cc" data-k="spleen"><h4>비장 <button data-go="spleen">STEP 4</button></h4>
+<div class="cc" data-k="spleen" id="c-spleen" role="tabpanel" aria-label="비장 조작">
 <button class="act" id="bLps">세균 독소(LPS) 투여 · 염증 유발</button>
 <label class="sw"><input type="checkbox" id="kB"> α7 수용체 차단</label>
 <label class="sw"><input type="checkbox" id="kT"> 아세틸콜린 만드는 T세포 제거</label>
 <p class="rd">염증 정도 <b id="rI"></b></p>
+<button type="button" class="lnk" data-go="spleen">STEP 4 장면 보기 →</button>
 </div>
-<div class="cc" data-k="pancreas"><h4>이자 <button data-go="pancreas">STEP 5</button></h4>
+<div class="cc" data-k="pancreas" id="c-pancreas" role="tabpanel" aria-label="이자 조작">
 <div class="seg" id="gMeal"><button data-v="starch" aria-pressed="true">녹말 식사</button><button data-v="glu" aria-pressed="false">포도당 음료</button></div>
 <div><label for="rC">시서스 · 아밀레이스 저해 <em id="vC"></em></label><input type="range" id="rC" min="0" max="80" value="0"></div>
 <button class="act" id="bMeal">식사하기 · 혈당 측정</button>
 <p class="warn" id="wP"></p>
+<button type="button" class="lnk" data-go="pancreas">STEP 5 장면 보기 →</button>
 </div>
-<div class="cc note"><div class="top2"><h4 style="margin:0">실험 노트</h4><div style="display:flex;gap:8px"><button class="act hot" id="bSave">지금 결과 저장</button><button class="act" id="bClr">지우기</button></div></div>
-<div class="tw"><table><thead><tr><th>#</th><th>전극</th><th>세기×폭</th><th>빈도</th><th>바꾼 조건</th><th>도착 신호</th><th>TNF-α</th><th>최고 혈당</th></tr></thead><tbody id="nt"></tbody></table></div>
+</div>
+<div class="pnl" id="p-exp" hidden>
+<div><small id="stp">STEP</small><h3 id="ih"></h3></div>
+<p class="desc" id="id"></p>
+<p class="mh">해 볼 것</p>
+<ul class="ms" id="ms"></ul>
+<p class="foot">모든 수치는 개념을 보여 주기 위한 상대값입니다. 근거: Tracey, Nature (2002) · Rosas-Ballina 외, Science (2011) · Tesser 외, Nature Medicine (2026)</p>
+</div>
+<div class="pnl" id="p-note" hidden>
+<div class="nb"><button class="act hot" id="bSave">지금 결과 저장</button><button class="act" id="bClr">지우기</button></div>
+<table id="ntb"><thead><tr><th>#</th><th>조건</th><th>신호</th><th>TNF-α</th><th>혈당</th></tr></thead><tbody id="nt"></tbody></table>
 <p class="empty" id="ne">조건을 바꿔 가며 결과를 저장하면 여기에서 비교할 수 있어요.</p>
 </div>
-<p class="foot">모든 수치는 개념을 보여 주기 위한 상대값입니다. 근거: Tracey, Nature (2002) · Rosas-Ballina 외, Science (2011) · Tesser 외, Nature Medicine (2026)</p>
-</section>
+<div class="live" aria-label="실시간 결과">
+<div><span>도착 신호</span><b id="sA">0%</b><em id="dA"></em></div>
+<div><span>TNF-α</span><b id="sT">0</b><em id="dT"></em></div>
+<div><span>최고 혈당</span><b id="sG">0</b><em id="dG"></em></div>
+</div>
+</aside>
+</div>
+
 </main>
 
 
@@ -318,7 +347,7 @@ main{max-width:1440px;margin:0 auto;padding:18px max(2vw,16px) 28px}
 {
 const $=i=>document.getElementById(i);
 const S=[
-{k:'intro',cam:[0,0,1600,960],t:'전기 한 번이 몸 전체로',d:'목에 있는 미주신경에 전극을 대고 보낸 전기 신호가 신경을 타고 비장과 이자까지 이어집니다. 아래 조작 패널에서 조건을 바꾸면 장면 전체가 함께 반응합니다.',m:[['가운데 신경을 잡고 돌려 보기',()=>tree&&tree.total()>=2],['신경을 눌러 확대해 보기',()=>view==='3d']]},
+{k:'intro',cam:[0,0,1600,960],t:'전기 한 번이 몸 전체로',d:'목에 있는 미주신경에 전극을 대고 보낸 전기 신호가 신경을 타고 비장과 이자까지 이어집니다. 조작창에서 조건을 바꾸면 장면 전체가 함께 반응합니다.',m:[['가운데 신경을 잡고 돌려 보기',()=>tree&&tree.total()>=2],['신경을 눌러 확대해 보기',()=>view==='3d']]},
 {k:'stim',cam:[20,20,820,492],t:'자극 설계 · 펄스와 스펙트럼',d:'펄스의 세기·폭·빈도가 어떤 신경섬유를 깨울지 정합니다. 펄스를 좁히면 스펙트럼은 넓은 주파수로 퍼집니다. 피부 부착형은 조직을 거쳐 전기가 약해지므로 더 센 자극이 필요합니다.',m:[['폭을 3 이하로 줄여 스펙트럼 넓히기',()=>st.wid<=3],['피부 부착형으로 바꾸고 다시 역치 넘기기',()=>st.mode==='skin'&&sup()],['한 방향 펄스의 문제 확인하기',()=>st.wave==='mono']]},
 {k:'membrane',cam:[20,374,950,570],t:'신호 발생 · 막의 이온 기울기',d:'자극이 역치를 넘으면 Na⁺ 통로가 열려 활동전위가 생기고, K⁺ 통로가 열려 다시 돌아옵니다. 이 기울기는 ATP를 쓰는 Na⁺-K⁺ 펌프가 유지합니다.',m:[['세기를 낮춰 역치 아래로 내리기',()=>st.on&&q()<TH],['Na⁺ 통로를 막아 활동전위 없애기',()=>st.ttx],['펌프를 멈춰 기울기가 무너지는 것 보기',()=>st.pump&&grad<.4]]},
 {k:'conduction',cam:[400,40,1200,720],t:'신호 전달 · 미주신경을 따라',d:'미주신경 속에는 굵기가 다른 신경섬유가 다발로 들어 있습니다. 모형을 돌려 보며 말이집이 있는 섬유와 없는 섬유에서 신호가 어떻게 다르게 가는지 비교해 보세요. 전체 장면으로 바꾸면 비장과 이자로 가는 길이 보입니다.',m:[['3D 신경을 한 바퀴 돌려 보기',()=>n3&&n3.total()>=6.28],['바깥막과 다발막을 벗겨 속의 신경섬유 보기',()=>n3&&!n3.layers.epi&&!n3.layers.peri],['말이집을 없애 전도 속도 비교하기',()=>!st.my],['미주신경을 절단해 비장·이자로 가는 신호 끊기',()=>st.cut]]},
@@ -338,13 +367,25 @@ const q=()=>st.amp*st.wid*(st.mode==='skin'?.35:1);
 const sup=()=>q()>=TH&&!st.ttx&&grad>.3;
 
 function setCam(c,inst){if(inst||still.matches){cam=c.slice();camTo=null;W.setAttribute('viewBox',cam.join(' '));return}camFrom=cam.slice();camTo=c.slice();camT=0}
+/* 조작창: 단계가 바뀌면 그 단계의 조작이 바로 열린다 */
+const N5=['stim','membrane','conduction','spleen','pancreas'];let part='stim',tab='ctl';
+function showP(){$('gTab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tab));
+for(const k of ['ctl','exp','note'])$('p-'+k).hidden=k!==tab;
+$('gPart').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===part));
+for(const k of N5){$('c-'+k).hidden=k!==part;$('c-'+k).querySelector('.lnk').hidden=k===S[st.i].k}}
+$('gTab').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.v;showP()}};
+$('gPart').onclick=e=>{const b=e.target.closest('button');if(b){part=b.dataset.p;showP()}};
+/* 조작하기 직전 값을 남겨 변화를 바로 비교 */
+function base(on){for(const [d,s] of [['dA','sA'],['dT','sT'],['dG','sG']])$(d).textContent=on?'조작 전 '+$(s).textContent:''}
+let bT=0;$('p-ctl').addEventListener('pointerdown',e=>{if(e.target.closest('.cc input,.cc label,.cc .seg button,.cc .act:not(#b3d,#bMeal)'))base(true)},true);
+$('p-ctl').addEventListener('keydown',e=>{if(e.target.matches('.cc input,.cc .seg button,.cc .act:not(#b3d,#bMeal)')&&/^(Arrow| |Enter)/.test(e.key)){const n=performance.now();if(n-bT>1500)base(true);bT=n}},true);
 function show(k){let i=S.findIndex(s=>s.k===k);if(i<0)i=0;st.i=i;const s=S[i];
 $('stg').textContent=i?'STAGE '+i:'OVERVIEW';$('ttl').textContent=s.t;$('cnt').textContent=(i+1)+' / '+S.length;$('pf').style.width=(i/(S.length-1)*100)+'%';
 $('stp').textContent=i?'STEP '+i:'START';$('ih').textContent=s.t;$('id').textContent=s.d;
 $('bPrev').disabled=i===0;$('bNext').disabled=i===S.length-1;
-document.querySelectorAll('.cc[data-k]').forEach(c=>c.classList.toggle('cur',c.dataset.k===s.k||s.k==='all'));
+if(N5.includes(s.k))part=s.k;base(false);showP();
 setCam(s.cam);view=s.k==='conduction'?'3d':'path';drawMs();showN3()}
-function showN3(){const on=view==='3d'&&!n3fail;$('gView').hidden=n3fail||!n3;$('gView').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));$('n3').classList.toggle('on',on);$('th').hidden=on||!tree;$('tp').hidden=on||!tree||moved;$('bHome').hidden=on||!tree||!moved;if(tree)tree.pivot(...(PV[S[st.i].k]||[990,430]))}
+function showN3(){const on=view==='3d'&&!n3fail;$('gView').hidden=n3fail||!n3;$('gView').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));$('n3').classList.toggle('on',on);$('b3d').hidden=on;$('th').hidden=on||!tree;$('tp').hidden=on||!tree||moved;$('bHome').hidden=on||!tree||!moved;if(tree)tree.pivot(...(PV[S[st.i].k]||[990,430]))}
 $('gView').querySelectorAll('button').forEach(b=>b.onclick=()=>{view=b.dataset.v;showN3()});
 {const load=(u,f)=>{const e=document.createElement('script');e.src=u;e.onload=f;e.onerror=bad;document.body.append(e)},bad=()=>{n3fail=true;showN3()};load('three.min.js',()=>load('nerve3d.js',()=>load('nervetree.js',()=>{try{tree=NerveTree($('tr'),$('th'),P,{tap:()=>{view='3d';showN3()},lab:$('tb'),back:W,moved:m=>{moved=m;showN3()}});W.parentElement.classList.add('has3');n3=Nerve3D($('n3'),{});$('n3l').hidden=true;showN3()}catch(e){console.warn(e);tree=null;W.parentElement.classList.remove('has3');bad()}})))}
 function drawMs(){const s=S[st.i];$('ms').innerHTML=s.m.map((m,j)=>{const ok=done[s.k+j];return `<li class="${ok?'ok':''}"><i>${ok?'✓':''}</i><span>${m[0]}</span></li>`}).join('')}
@@ -359,7 +400,7 @@ addEventListener('hashchange',()=>show(location.hash.slice(1)));
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 function seg(id,key){const g=$(id);g.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[key]=b.dataset.v;sync()})}
 seg('gMode','mode');seg('gWave','wave');seg('gMeal','meal');
-$('bRp').onclick=()=>{goHome();const k=S[st.i].k;
+$('bRp').onclick=()=>{goHome();base(false);const k=S[st.i].k;
 if(k==='stim'||k==='all'){$('rA').value=6;$('rW').value=10;$('rF').value=3;st.mode='cuff';st.wave='bi'}
 if(k==='membrane'||k==='all'){$('kNa').checked=$('kK').checked=$('kP').checked=false;grad=1}
 if(k==='conduction'||k==='all'){$('kMy').checked=true;$('kCut').checked=false}
@@ -367,16 +408,17 @@ if(k==='spleen'||k==='all'){tnf=90;lps=0;$('kB').checked=$('kT').checked=false}
 if(k==='pancreas'||k==='all'){$('rC').value=0;st.meal='starch'}
 ev=[];ions=[];spk=[];rel=[];st.on=true;sync();setCam(S[st.i].cam);gProg=0};
 $('bOn').onclick=()=>{st.on=!st.on;sync()};
-$('b3d').onclick=()=>{view='3d';location.hash='conduction';showN3();$('n3').scrollIntoView({block:'center',behavior:still.matches?'auto':'smooth'})};
+$('b3d').onclick=()=>{view='3d';location.hash='conduction';showN3();};
 $('bLps').onclick=()=>{lps=Math.min(1.2,lps+.6);used.lps=true};
 $('bMeal').onclick=()=>{gProg=0};
+$('rA2').addEventListener('input',()=>{$('rA').value=$('rA2').value;sync()});
 ['rA','rW','rF','rC'].forEach(i=>$(i).addEventListener('input',sync));
 ['kNa','kK','kP','kMy','kCut','kB','kT'].forEach(i=>$(i).addEventListener('change',sync));
 
 function sync(){st.amp=+$('rA').value;st.wid=+$('rW').value;st.f=+$('rF').value;st.cis=+$('rC').value/100;
 st.ttx=$('kNa').checked;st.kb=$('kK').checked;st.pump=$('kP').checked;st.my=$('kMy').checked;st.cut=$('kCut').checked;st.blk=$('kB').checked;st.tg=$('kT').checked;
 for(const [id,key] of [['gMode','mode'],['gWave','wave'],['gMeal','meal']])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[key]));
-$('vA').textContent=st.amp+(q()>=TH?' · 역치 이상':' · 역치 미만');$('vW').textContent=st.wid;$('vF').textContent=st.f+'회/초';$('vC').textContent=Math.round(st.cis*100)+'%';
+$('vA').textContent=st.amp+(q()>=TH?' · 역치 이상':' · 역치 미만');$('rA2').value=st.amp;$('vA2').textContent=$('vA').textContent;$('vW').textContent=st.wid;$('vF').textContent=st.f+'회/초';$('vC').textContent=Math.round(st.cis*100)+'%';
 $('bOn').textContent=st.on?'자극 끄기':'자극 켜기';$('bOn').classList.toggle('hot',st.on);
 $('wW').textContent=st.wave==='mono'?'한 방향 펄스는 전하가 한쪽에 쌓여 전극과 조직을 손상시킬 수 있어 실제 전자약은 양방향 펄스를 씁니다.':st.mode==='skin'?'피부와 조직을 거치며 전기가 약해져, 같은 세기로는 신경이 덜 반응합니다.':'';
 $('cuff').setAttribute('opacity',st.mode==='cuff'?1:0);$('skin').setAttribute('opacity',st.mode==='skin'?1:0);$('elab').textContent=st.mode==='cuff'?'이식형 전극':'피부 패치 전극';
@@ -457,7 +499,7 @@ drawGlu(false);checkMs();
 if(n3&&$('n3').classList.contains('on'))n3.frame(dt,{my:st.my,cut:st.cut,cuff:st.mode==='cuff'});else if(tree)tree.frame(dt,cam,{my:st.my,cut:st.cut,cuff:st.mode==='cuff',blk:st.blk,tg:st.tg},spk,dots,HR[S[st.i].k]||[652,36,1150,850]);
 if(camTo){camT=Math.min(1,camT+dt/.9);const e=ease(camT);cam=camFrom.map((a,j)=>a+(camTo[j]-a)*e);W.setAttribute('viewBox',cam.map(x=>x.toFixed(1)).join(' '));if(camT>=1)camTo=null}}
 
-function drawNotes(){$('ne').hidden=notes.length>0;$('nt').innerHTML=notes.map((n,i)=>`<tr><td>${i+1}</td><td>${n.e}</td><td>${n.q}</td><td>${n.f}</td><td>${n.c}</td><td>${n.a}%</td><td>${n.t}</td><td>${n.g}</td></tr>`).join('')}
+function drawNotes(){$('ne').hidden=notes.length>0;$('ntb').hidden=!notes.length;$('nN').textContent=notes.length?' '+notes.length:'';$('nt').innerHTML=notes.map((n,i)=>`<tr><td>${i+1}</td><td>${n.c}<br><span class="rd">${n.e} · ${n.q} · ${n.f}</span></td><td>${n.a}%</td><td>${n.t}</td><td>${n.g}</td></tr>`).join('')}
 $('bSave').onclick=()=>{const c=[st.on?'':'자극 끔',st.wave==='mono'?'한 방향 펄스':'',st.ttx?'Na⁺ 차단':'',st.kb?'K⁺ 차단':'',st.pump?'펌프 정지':'',st.my?'':'말이집 없음',st.cut?'신경 절단':'',lps>.05?'LPS':'',st.blk?'α7 차단':'',st.tg?'T세포 제거':'',st.cis?'시서스 '+Math.round(st.cis*100)+'%':'',st.meal==='glu'?'포도당 음료':''].filter(Boolean).join(', ')||'기본';
 notes.push({e:st.mode==='cuff'?'이식형':'피부형',q:st.amp+'×'+st.wid,f:st.f+'회/초',c,a:Math.round(As*100),t:Math.round(tnf),g:Math.max(...gO).toFixed(0)});if(notes.length>12)notes.shift();drawNotes()};
 $('bClr').onclick=()=>{notes.length=0;drawNotes()};
