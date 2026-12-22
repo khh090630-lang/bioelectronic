@@ -245,7 +245,8 @@ main{padding:0 10px 20px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:rgba(255,255,255,.05);border-radius:10px;padding:3px}
 .seg button{border:0;background:transparent;color:#c9cdf0;border-radius:8px;padding:6px;min-height:40px;font-weight:700;font-size:15px;cursor:pointer}
 .seg button[aria-pressed=true]{background:#fff;color:#0a0b1a}
-.md{flex:none}
+.hr{display:flex;gap:8px;flex:none}.md{flex:1}.hr .seg button{padding:6px 2px}
+.hr .rst{flex:none;font-size:14px;padding:6px 10px;border-color:var(--coral);color:#ffb3a8}.hr .rst:disabled{opacity:.45;border-color:rgba(255,255,255,.16);color:#c9cdf0;cursor:default;background:transparent}
 .pt{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;border-bottom:1px solid var(--line)}
 .pt button{border:0;border-bottom:3px solid transparent;background:transparent;color:var(--mute);font-size:15px;font-weight:700;padding:4px 0 6px;min-height:44px;line-height:1.25;cursor:pointer;white-space:nowrap}
 .pt i{display:block;font-style:normal;font-size:12px;font-weight:800;color:var(--coral)}
@@ -285,7 +286,7 @@ main{padding:0 10px 20px}
 .foot{font-size:13px;color:var(--mute);margin:0}
 @media(max-height:680px) and (min-width:640px){.info{gap:6px;padding:10px 12px}.pnl{gap:8px}.cc{gap:6px}.cc input[type=range]{height:24px}.seg button{min-height:36px}.act,.sw,.pt button{min-height:40px}.live{padding-top:6px}.live b{font-size:22px}}
 </style>
-<div class="seg md" id="gTab"><button type="button" data-v="ctl" aria-pressed="true">조작</button><button type="button" data-v="exp" aria-pressed="false">설명</button><button type="button" data-v="note" aria-pressed="false">노트<span id="nN"></span></button></div>
+<div class="hr"><div class="seg md" id="gTab"><button type="button" data-v="ctl" aria-pressed="true">조작</button><button type="button" data-v="exp" aria-pressed="false">설명</button><button type="button" data-v="note" aria-pressed="false">노트<span id="nN"></span></button></div><button type="button" class="act rst" id="bRst" title="모든 조작을 처음 설정으로" disabled>설정 초기화</button></div>
 <div class="pnl" id="p-ctl">
 <div class="pt" id="gPart" role="tablist" aria-label="조작할 부분"><button type="button" role="tab" data-p="stim" aria-controls="c-stim"><i>1</i>자극기</button><button type="button" role="tab" data-p="membrane" aria-controls="c-membrane"><i>2</i>신경막</button><button type="button" role="tab" data-p="conduction" aria-controls="c-conduction"><i>3</i>신경</button><button type="button" role="tab" data-p="spleen" aria-controls="c-spleen"><i>4</i>비장</button><button type="button" role="tab" data-p="pancreas" aria-controls="c-pancreas"><i>5</i>이자</button></div>
 <div class="cc" data-k="stim" id="c-stim" role="tabpanel" aria-label="자극기 조작">
@@ -420,6 +421,11 @@ if(k==='conduction'||k==='all'){$('kMy').checked=true;$('kCut').checked=false}
 if(k==='spleen'||k==='all'){tnf=90;lps=0;$('kB').checked=$('kT').checked=false}
 if(k==='pancreas'||k==='all'){$('rC').value=0;st.meal='starch'}
 ev=[];ions=[];spk=[];rel=[];st.on=true;sync();setCam(S[st.i].cam);gProg=0};
+/* 설정 초기화: 보던 단계는 그대로, 모든 단계의 조작만 처음 값으로 */
+const changed=()=>!st.on||st.amp!==6||st.wid!==10||st.f!==3||st.mode!=='cuff'||st.wave!=='bi'||st.ttx||st.kb||st.pump||!st.my||st.cut||st.blk||st.tg||st.meal!=='starch'||st.cis>0||lps>.05;
+$('bRst').onclick=()=>{base(false);for(const [i,v] of [['rA',6],['rW',10],['rF',3],['rC',0]])$(i).value=v;
+for(const i of ['kNa','kK','kP','kCut','kB','kT'])$(i).checked=false;$('kMy').checked=true;
+st.on=true;st.mode='cuff';st.wave='bi';st.meal='starch';lps=0;grad=1;gProg=0;sync()};
 $('bOn2').onclick=()=>$('bOn').click();
 $('bOn').onclick=()=>{st.on=!st.on;sync()};
 $('b3d').onclick=()=>{nav('conduction');view='3d';showN3();};
@@ -434,7 +440,7 @@ $('bBack').hidden=self!==top;
 $('bBack').onclick=async()=>{if(fsEl())try{await fs()}catch(e){}
 if(!opener&&history.length>1)history.back();else close();
 setTimeout(()=>{if(D.visibilityState==='visible'){const t=$('tip');t.textContent='슬라이드는 이전 탭에 열려 있어요. '+(/Mac/.test(navigator.platform)?'⌘W':'Ctrl+W')+'로 이 탭을 닫으면 슬라이드로 돌아가요.';t.hidden=false;setTimeout(()=>t.hidden=true,7000)}},900)};
-$('bLps').onclick=()=>{lps=Math.min(1.2,lps+.6);used.lps=true};
+$('bLps').onclick=()=>{lps=Math.min(1.2,lps+.6);used.lps=true;$('bRst').disabled=false};
 $('bMeal').onclick=()=>{gProg=0};
 $('rA2').addEventListener('input',()=>{$('rA').value=$('rA2').value;sync()});
 ['rA','rW','rF','rC'].forEach(i=>$(i).addEventListener('input',sync));
@@ -443,6 +449,7 @@ $('rA2').addEventListener('input',()=>{$('rA').value=$('rA2').value;sync()});
 function sync(){st.amp=+$('rA').value;st.wid=+$('rW').value;st.f=+$('rF').value;st.cis=+$('rC').value/100;
 st.ttx=$('kNa').checked;st.kb=$('kK').checked;st.pump=$('kP').checked;st.my=$('kMy').checked;st.cut=$('kCut').checked;st.blk=$('kB').checked;st.tg=$('kT').checked;
 for(const [id,key] of [['gMode','mode'],['gWave','wave'],['gMeal','meal']])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[key]));
+$('bRst').disabled=!changed();
 $('vA').textContent=st.amp+(q()>=TH?' · 역치 이상':' · 역치 미만');$('rA2').value=st.amp;$('vA2').textContent=$('vA').textContent;$('vW').textContent=st.wid;$('vF').textContent=st.f+'회/초';$('vC').textContent=Math.round(st.cis*100)+'%';
 for(const b of ['bOn','bOn2']){$(b).textContent=st.on?'자극 끄기':'자극 켜기';$(b).classList.toggle('hot',st.on)}
 $('wW').textContent=st.wave==='mono'?'한 방향 펄스는 전하가 한쪽에 쌓여 전극과 조직을 손상시킬 수 있어 실제 전자약은 양방향 펄스를 씁니다.':st.mode==='skin'?'피부와 조직을 거치며 전기가 약해져, 같은 세기로는 신경이 덜 반응합니다.':'';
