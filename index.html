@@ -313,6 +313,7 @@ main{padding:0 10px 20px}
 <button type="button" class="lnk" data-go="spleen">STEP 4 장면 보기 →</button>
 </div>
 <div class="cc" data-k="pancreas" id="c-pancreas" role="tabpanel" aria-label="이자 조작">
+<button class="act hot" id="bOn2">자극 끄기</button>
 <div class="seg" id="gMeal"><button data-v="starch" aria-pressed="true">녹말 식사</button><button data-v="glu" aria-pressed="false">포도당 음료</button></div>
 <div><label for="rC">시서스 · 아밀레이스 저해 <em id="vC"></em></label><input type="range" id="rC" min="0" max="80" value="0"></div>
 <button class="act" id="bMeal">식사하기 · 혈당 측정</button>
@@ -407,6 +408,7 @@ if(k==='conduction'||k==='all'){$('kMy').checked=true;$('kCut').checked=false}
 if(k==='spleen'||k==='all'){tnf=90;lps=0;$('kB').checked=$('kT').checked=false}
 if(k==='pancreas'||k==='all'){$('rC').value=0;st.meal='starch'}
 ev=[];ions=[];spk=[];rel=[];st.on=true;sync();setCam(S[st.i].cam);gProg=0};
+$('bOn2').onclick=()=>$('bOn').click();
 $('bOn').onclick=()=>{st.on=!st.on;sync()};
 $('b3d').onclick=()=>{view='3d';location.hash='conduction';showN3();};
 $('bLps').onclick=()=>{lps=Math.min(1.2,lps+.6);used.lps=true};
@@ -419,7 +421,7 @@ function sync(){st.amp=+$('rA').value;st.wid=+$('rW').value;st.f=+$('rF').value;
 st.ttx=$('kNa').checked;st.kb=$('kK').checked;st.pump=$('kP').checked;st.my=$('kMy').checked;st.cut=$('kCut').checked;st.blk=$('kB').checked;st.tg=$('kT').checked;
 for(const [id,key] of [['gMode','mode'],['gWave','wave'],['gMeal','meal']])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[key]));
 $('vA').textContent=st.amp+(q()>=TH?' · 역치 이상':' · 역치 미만');$('rA2').value=st.amp;$('vA2').textContent=$('vA').textContent;$('vW').textContent=st.wid;$('vF').textContent=st.f+'회/초';$('vC').textContent=Math.round(st.cis*100)+'%';
-$('bOn').textContent=st.on?'자극 끄기':'자극 켜기';$('bOn').classList.toggle('hot',st.on);
+for(const b of ['bOn','bOn2']){$(b).textContent=st.on?'자극 끄기':'자극 켜기';$(b).classList.toggle('hot',st.on)}
 $('wW').textContent=st.wave==='mono'?'한 방향 펄스는 전하가 한쪽에 쌓여 전극과 조직을 손상시킬 수 있어 실제 전자약은 양방향 펄스를 씁니다.':st.mode==='skin'?'피부와 조직을 거치며 전기가 약해져, 같은 세기로는 신경이 덜 반응합니다.':'';
 $('cuff').setAttribute('opacity',st.mode==='cuff'?1:0);$('skin').setAttribute('opacity',st.mode==='skin'?1:0);$('elab').textContent=st.mode==='cuff'?'이식형 전극':'피부 패치 전극';
 $('xNa').setAttribute('opacity',st.ttx?1:0);$('xK').setAttribute('opacity',st.kb?1:0);$('xP').setAttribute('opacity',st.pump?1:0);
