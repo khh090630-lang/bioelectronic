@@ -372,7 +372,7 @@ const N5=['stim','membrane','conduction','spleen','pancreas'];let part='stim',ta
 function showP(){$('gTab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tab));
 for(const k of ['ctl','exp','note'])$('p-'+k).hidden=k!==tab;
 $('gPart').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===part));
-for(const k of N5){$('c-'+k).hidden=k!==part;$('c-'+k).querySelector('.lnk').hidden=k===S[st.i].k}}
+for(const k of N5){$('c-'+k).hidden=k!==part;$('c-'+k).querySelector('.lnk').hidden=!st.i||k===S[st.i].k}}
 $('gTab').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.v;showP()}};
 $('gPart').onclick=e=>{const b=e.target.closest('button');if(b){part=b.dataset.p;showP()}};
 /* 조작하기 직전 값을 남겨 변화를 바로 비교 */
