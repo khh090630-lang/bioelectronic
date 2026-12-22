@@ -8,7 +8,7 @@ const b=(c,k,x,y,z,w,h)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.Mesh
 b(0xffffff,5,-6,10,6,12,6);b(0x8f7bff,3.5,12,2,-5,8,14);b(0xff8a70,2.2,-12,-4,-4,6,12);b(0xffffff,1.6,2,2,14,5,8);
 const g=new T.PMREMGenerator(R);sc.environment=g.fromScene(e,.03).texture;g.dispose()}
 const L1=new T.DirectionalLight(0xfff2e6,2.1);L1.position.set(-4,5,5);sc.add(L1);const L2=new T.DirectionalLight(0x8f7bff,2.2);L2.position.set(6,1,-4);sc.add(L2);
-let sd=5;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+let tv=null;let sd=5;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 
 /* ---- 중심선 ---- */
 const len={};for(const k in svg)len[k]=svg[k].getTotalLength();
@@ -64,6 +64,30 @@ const cuff=new T.Group(),met=new T.MeshStandardMaterial({color:0xff6a52,metalnes
 const ring=(y,w,a,b,m)=>{const o=new T.Mesh(new T.LatheGeometry([[a,-w/2],[b-.6,-w/2],[b,-w/2+.6],[b,w/2-.6],[b-.6,w/2],[a,w/2],[a,-w/2]].map(q=>new T.Vector2(...q)),64),m);o.position.y=y;cuff.add(o)};
 ring(0,42,22.4,26,new T.MeshPhysicalMaterial({color:0xd6dcff,roughness:.25,clearcoat:1,transparent:true,opacity:.5,side:T.DoubleSide,depthWrite:false}));ring(-12,6,22.2,27,met);ring(12,6,22.2,27,met);
 const c=new T.CatmullRomCurve3([[-26,0,0],[-34,-1,2],[-46,-14,4],[-52,-36,0],[-50,-62,-6]].map(q=>new V3(...q)));cuff.add(new T.Mesh(new T.TubeGeometry(c,40,1.7,10),new T.MeshPhysicalMaterial({color:0xeceeff,roughness:.4,clearcoat:.6})))}
+/* ---- 신경 끝에 붙은 세포: 신경과 함께 돈다 ---- */
+const blob=(r,f,m,x,y,z,seg)=>{const S=new T.SphereGeometry(r,seg||64,(seg||64)*.75|0),p=S.attributes.position,v=new V3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();const k=r*(1+f(v));p.setXYZ(i,v.x*k,v.y*k,v.z*k)}S.computeVertexNormals();const o=new T.Mesh(S,m);o.position.set(x,-y,z||0);root.add(o);return o};
+const wob=(a,n,h)=>v=>a*(Math.sin(v.x*n+h)*Math.cos(v.y*n*.9-h)+.6*Math.sin(v.z*n*1.2+h*2));
+const tM=mat({color:0x9a6cff,transparent:true,opacity:.6,roughness:.25,clearcoat:1,side:T.FrontSide}),tN=mat({color:0x5a2fc4,roughness:.5});
+const tc=[blob(43,wob(.02,7,1),tM,1090,230),blob(25,wob(.05,4,2),tN,1093,232,-3,40)];tc[0].renderOrder=2;
+for(let i=0;i<46;i++){const y=1-(i+.5)/23,a=i*2.4,r=Math.sqrt(1-y*y),o=new T.Mesh(new T.CapsuleGeometry(1.7,4,4,8),tN);v0().set(r*Math.cos(a),y,r*Math.sin(a));o.position.copy(tv).multiplyScalar(44);o.quaternion.setFromUnitVectors(Y0(),tv);tc[0].add(o)}
+function v0(){return tv=tv||new V3()}function Y0(){return new V3(0,1,0)}
+blob(80,v=>.07*Math.sin(v.x*3.1+1)*Math.cos(v.y*4)+.06*Math.sin(v.z*4+v.y*3)+.09*Math.max(0,v.x)*Math.max(0,Math.sin(Math.atan2(v.y,v.z)*3)),mat({color:0x3f74ee,roughness:.32,clearcoat:.9}),1404,234).scale.set(1,.92,.9);
+/* α7 수용체: 다섯 단위체가 고리를 이룬 단백질 */
+const rec=new T.Group();rec.position.set(1322,-231,0);root.add(rec);{const m=mat({color:0x20c574,roughness:.3,emissive:0x0c5a34,emissiveIntensity:.5});for(let i=0;i<5;i++){const a=i/5*Math.PI*2,o=new T.Mesh(new T.CapsuleGeometry(5,17,6,14),m);o.rotation.z=Math.PI/2;o.position.set(0,Math.cos(a)*8.5,Math.sin(a)*8.5);rec.add(o)}}
+const cross=(x,y,z,l)=>{const g=new T.Group(),m=new T.MeshBasicMaterial({color:0xff5a45,toneMapped:false,depthTest:false,transparent:true});[1,-1].forEach(d=>{const o=new T.Mesh(new T.CapsuleGeometry(3.2,l,4,8),m);o.rotation.z=d*Math.PI/4;o.renderOrder=9;g.add(o)});g.position.set(x,-y,z);root.add(g);return g};
+const xR=cross(1318,231,0,46),xT=cross(1090,230,0,80);
+const oM=mat({color:0xff9440,roughness:.35,clearcoat:.8}),oD=mat({color:0xffd08a,roughness:.4});
+[[1070,640,20,6],[1104,628,18,-8],[1088,664,19,14],[1056,674,16,-6],[1120,660,16,8],[1090,646,17,-20]].forEach(([x,y,r,z],i)=>{const o=blob(r,wob(.03,5,i),oM,x,y,z,32);for(let j=0;j<7;j++){const a=j*2.4+i,h=.2+.7*((j*.37+i*.21)%1),q=Math.sqrt(1-h*h),d=new T.Mesh(new T.SphereGeometry(2.3,10,8),oD);d.position.set(q*Math.cos(a)*r*.97,q*Math.sin(a)*r*.97,h*r*.97*(j%2?1:-1));o.add(d)}});
+{const m=[mat({color:0xa79bff,roughness:.35,clearcoat:.8}),mat({color:0x8576ee,roughness:.35,clearcoat:.8})];for(let i=0;i<44;i++){const y=1-(i+.5)/22,a=i*2.4,r=Math.sqrt(1-y*y),o=new T.Mesh(new T.SphereGeometry(8.2,18,14),m[i%3?0:1]);o.position.set(1092+r*Math.cos(a)*25,-806+y*25,r*Math.sin(a)*25);root.add(o)}}
+/* 피부 부착형 전극 */
+const skin=new T.Group();root.add(skin);{const S=new T.PlaneGeometry(120,210,24,24),p=S.attributes.position;for(let i=0;i<p.count;i++){const z=p.getX(i),y=p.getY(i);p.setXYZ(i,-z*z*.004-y*y*.0009,y,z)}S.computeVertexNormals();const k=new T.Mesh(S,mat({color:0xf3b8a8,transparent:true,opacity:.42,depthWrite:false,bumpMap:null}));k.position.set(692,-250,0);skin.add(k);
+const b=new T.Mesh(new T.BoxGeometry(9,40,40),met);b.position.set(683,-250,0);skin.add(b);const l=new T.MeshBasicMaterial({color:0xff7a62,transparent:true,opacity:.65});for(let i=0;i<9;i++){const o=new T.Mesh(new T.SphereGeometry(1.7,8,6),l);o.position.set(697+(i%3)*7,-240-(i/3|0)*10,0);skin.add(o)}}
+/* 분비 물질 알갱이 */
+const dots=new T.InstancedMesh(new T.SphereGeometry(1,16,12),new T.MeshPhysicalMaterial({roughness:.3,clearcoat:.7}),260);dots.frustumCulled=false;root.add(dots);dots.setColorAt(0,new T.Color(1,1,1));
+const dm=new T.Matrix4(),dc=new T.Color();
+/* 이름표: [글자, 기준점 x,y, 떨어진 거리 dx,dy, 크기, 정렬(0 왼쪽 .5 가운데 1 오른쪽), 색, 굵기, 조건] */
+const LB=[['뇌간',738,86,68,0,17,0],['이식형 전극',737,204,-45,0,17,1,'#ff7a68',700,s=>s.cuff],['피부 패치 전극',683,204,-10,-2,17,1,'#ff7a68',700,s=>!s.cuff],['미주신경',737,386,35,0,16,0],['복강신경절',886,376,28,22,16,0],['비장 신경',925,300,-30,-12,16,1],['이자로',880,676,-30,0,16,1],['절단',737,373,-36,0,16,1,'#ff5a45',800,s=>s.cut],
+['T세포',1090,230,0,0,17,.5,'#fff',800],['대식세포',1404,234,14,0,18,.5,'#fff',800],['아세틸콜린',1226,230,0,-32,15,.5],['α7 수용체(단백질)',1322,231,0,56,15,.5],['샘꽈리세포 · 아밀레이스',1088,650,24,59,15,.5],['β세포 · 인슐린',1092,806,0,57,15,.5]].map(a=>{const b=document.createElement('span');b.textContent=a[0];b.style.color=a[7]||'#d5d8f7';b.style.fontWeight=a[8]||500;cb.lab.append(b);return{b,p:new V3(a[1],-a[2],0),d:[a[3],a[4]],z:a[5],a:a[6],f:a[9],n:a[0].length}});
 /* 절단면 */
 {const u=uM(M*.25+(M*.75)*.5),d=new V3(),p=new V3();mainAt(u-2,a1);mainAt(u+2,d);d.sub(a1).normalize();mainAt(u,p);l0.setFromNormalAndCoplanarPoint(d.clone().negate(),p.clone().addScaledVector(d,-9));l1.setFromNormalAndCoplanarPoint(d,p.clone().addScaledVector(d,9))}
 /* 신호 */
@@ -84,22 +108,28 @@ hit.addEventListener('keydown',e=>{const m={ArrowLeft:[-.2,0],ArrowRight:[.2,0],
 let W=0,H=0;const w=new V3(),wm=new T.Matrix4();
 return{total:()=>tot,flash(){fl=1},
 pivot(x,y){want.set(x,-y,0)},
-/* vb: SVG viewBox, s: {my,cut,cuff}, spk: 진행 중인 신호 */
-frame(dt,vb,s,spk){const cw=cv.parentElement.clientWidth,ch=cv.parentElement.clientHeight-70;if(cw<2||ch<2)return;
+/* vb: SVG viewBox, s: 조건, spk: 진행 중인 신호, rel: 분비 물질 [x,y,z,반지름,색], hr: 잡을 수 있는 영역 */
+frame(dt,vb,s,spk,rel,hr){const cw=cv.parentElement.clientWidth,ch=cv.parentElement.clientHeight-70;if(cw<2||ch<2)return;
 if(cw!==W||ch!==H){W=cw;H=ch;R.setSize(W,H,false);cam.aspect=W/H}
 t+=dt;const k=Math.min(W/vb[2],H/vb[3]),vh=H/k,cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2;cam.position.set(cx,-cy,vh/2/TAN);cam.near=cam.position.z*.08;cam.far=cam.position.z*3+2000;cam.updateProjectionMatrix();
 if(!down){rot0(dt);idle+=dt}
-const moving=want.distanceToSquared(piv)>1;if(moving||(idle>4&&!down)){q.slerp(I,1-Math.exp(-dt*(moving?9:2.6)));if(moving&&q.angleTo(I)<.03){q.identity();piv.copy(want)}}
+const moving=want.distanceToSquared(piv)>1;if(moving||(idle>6&&!down)){q.slerp(I,1-Math.exp(-dt*(moving?9:2.6)));if(moving&&q.angleTo(I)<.03){q.identity();piv.copy(want)}}
 sway+=((idle>5?1:0)-sway)*Math.min(1,dt*1.2);sw.setFromAxisAngle(Y,calm?0:Math.sin(t*.7)*.13*sway).multiply(q);
 root.quaternion.copy(sw);root.position.copy(piv).sub(w.copy(piv).applyQuaternion(sw));root.updateMatrixWorld(true);wm.copy(root.matrixWorld);
 if(s.cut){P0.copy(l0).applyMatrix4(wm);P1.copy(l1).applyMatrix4(wm)}else{P0.set(Y,1e6);P1.set(Y,1e6)}
-myl.forEach(m=>m.visible=s.my);cuff.visible=s.cuff;fl*=Math.exp(-dt*9);met.emissiveIntensity=fl*2.4;glow.forEach(o=>o[1].emissiveIntensity*=Math.exp(-dt*5));
+myl.forEach(m=>m.visible=s.my);cuff.visible=s.cuff;skin.visible=!s.cuff;xR.visible=s.blk;xT.visible=s.tg;tM.opacity=s.tg?.16:.6;tc[1].visible=!s.tg;
+dq.copy(sw).invert();xR.quaternion.copy(dq);xT.quaternion.copy(dq);
+{const m=Math.min(260,rel.length);for(let i=0;i<m;i++){const r=rel[i];dm.makeScale(r[3],r[3],r[3]).setPosition(r[0],-r[1],r[2]);dots.setMatrixAt(i,dm);dots.setColorAt(i,dc.set(r[4]))}dots.count=m;dots.instanceMatrix.needsUpdate=true;dots.instanceColor.needsUpdate=true}
+/* 돌리는 동안 뒤쪽 설명 그림은 흐리게 */
+cb.back.style.opacity=(1-.78*sm(.2,.8,q.angleTo(I))).toFixed(3);fl*=Math.exp(-dt*9);met.emissiveIntensity=fl*2.4;glow.forEach(o=>o[1].emissiveIntensity*=Math.exp(-dt*5));
 let n=0;const P=pg.attributes.position.array;spk.forEach(o=>{fib.forEach(f=>{if(o.k!=='main'&&o.k!==f.k)return;const g=f.g;let u;if(o.k==='main')u=o.s/M*g.s;else if(o.k==='pan2')u=o.s<0?g.j+(o.s/J)*(g.j-g.s):g.j+o.s/len.pan2*(g.L-g.j);else u=g.s+o.s/len[o.k]*(g.L-g.s);
 if(u<EP+8||n>=MX)return;if(s.my&&u<f.my){for(let i=f.nd.length-1;i>0;i--)if(f.nd[i-1]<=u){const a=f.nd[i-1],b=f.nd[i];if(u<b)u=a+(b-a)*sm(.55,1,(u-a)/(b-a));break}}
 if(u>g.L-14)glow.forEach(q=>{if(q[0]===f.k)q[1].emissiveIntensity=1.4});f.at(u,w).applyMatrix4(wm);P[n*3]=w.x;P[n*3+1]=w.y;P[n*3+2]=w.z+7;n++})});
 pg.setDrawRange(0,n);pg.attributes.position.needsUpdate=true;
 /* 잡아서 돌리는 영역을 신경 위에 맞춘다 */
-const px=x=>W/2+(x-cx)*k,py=y=>H/2+(y-cy)*k,l=Math.max(0,px(652)),r=Math.min(W,px(1062)),a=Math.max(0,py(36)),b=Math.min(H,py(826));hit.style.cssText=`left:${l}px;top:${a}px;width:${Math.max(0,r-l)}px;height:${Math.max(0,b-a)}px`;
+const px=x=>W/2+(x-cx)*k,py=y=>H/2+(y-cy)*k,l=Math.max(0,px(hr[0])),r=Math.min(W,px(hr[2])),a=Math.max(0,py(hr[1])),b=Math.min(H,py(hr[3]));hit.style.cssText=`left:${l}px;top:${a}px;width:${Math.max(0,r-l)}px;height:${Math.max(0,b-a)}px`;
+const V=[];LB.forEach(o=>{if(o.f&&!o.f(s)){o.b.style.display='none';return}w.copy(o.p).applyMatrix4(wm);o.dp=w.z;w.project(cam);const f=o.z*k,tw=o.n*f*.86;o.x=(w.x+1)/2*W+o.d[0]*k-tw*o.a;o.y=(1-w.y)/2*H+o.d[1]*k;o.w=tw;o.h=f*1.2;o.b.style.fontSize=f.toFixed(1)+'px';V.push(o)});
+V.sort((a,b)=>b.dp-a.dp).forEach((o,i)=>{const c=V.slice(0,i).some(p=>p.on&&o.x<p.x+p.w&&p.x<o.x+o.w&&Math.abs(o.y-p.y)<(o.h+p.h)/2);o.on=!c;o.b.style.display=c?'none':'';if(!c)o.b.style.transform=`translate(${(o.x+o.w*o.a).toFixed(1)}px,${o.y.toFixed(1)}px) translate(${-o.a*100}%,-50%)`});
 R.render(sc,cam)}};
 function rot0(dt){if(Math.abs(vx)+Math.abs(vy)<1e-4){vx=vy=0;return}rot(vx,vy);const k=Math.exp(-dt*3);vx*=k;vy*=k}
 };
